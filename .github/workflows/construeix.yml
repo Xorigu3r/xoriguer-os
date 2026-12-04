@@ -1,0 +1,105 @@
+# Construeix les tres variants de Xoriguer OS i les publica a ghcr.io/<usuari>/<variant>.
+# Es torna a fer cada dia, perquè agafi les actualitzacions de Bazzite (seguretat, controladors, jocs).
+name: Construeix Xoriguer OS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "eines/**"]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "20 6 * * *"   # cada dia a les 6:20 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  construeix:
+    name: ${{ matrix.imatge }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false        # si una variant falla, les altres es publiquen igualment
+      matrix:
+        include:
+          - imatge: xoriguer-os                 # AMD i Intel
+            base: ghcr.io/ublue-os/bazzite:stable
+          - imatge: xoriguer-os-nvidia          # NVIDIA GTX 16xx, RTX i posteriors
+            base: ghcr.io/ublue-os/bazzite-nvidia-open:stable
+          - imatge: xoriguer-os-nvidia-antiga   # NVIDIA GTX 900 i GTX 10xx
+            base: ghcr.io/ublue-os/bazzite-nvidia:stable
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    env:
+      TE_CLAU: ${{ secrets.SIGNING_SECRET != '' }}
+      IMAGE_NAME: ${{ matrix.imatge }}
+
+    steps:
+      - name: Allibera espai al disc (la imatge fa uns 8 GB)
+        uses: ublue-os/remove-unwanted-software@v9
+
+      - name: Descarrega el codi
+        uses: actions/checkout@v4
+
+      - name: Prepara noms i etiquetes
+        id: meta
+        shell: bash
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          echo "registre=ghcr.io/${OWNER,,}" >> "$GITHUB_OUTPUT"
+          echo "etiquetes=latest latest.$(date -u +%Y%m%d) ${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Construeix la imatge
+        id: build
+        uses: redhat-actions/buildah-build@v2
+        with:
+          containerfiles: ./Containerfile
+          image: ${{ env.IMAGE_NAME }}
+          tags: ${{ steps.meta.outputs.etiquetes }}
+          build-args: |
+            BASE_IMAGE=${{ matrix.base }}
+            IMATGE=${{ matrix.imatge }}
+          labels: |
+            org.opencontainers.image.title=Xoriguer OS
+            org.opencontainers.image.description=Sistema operatiu Xoriguer, basat en Bazzite
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=latest.${{ github.run_number }}
+            containers.bootc=1
+          oci: false
+
+      - name: Entra a GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publica la imatge
+        id: push
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          registry: ${{ steps.meta.outputs.registre }}
+          image: ${{ steps.build.outputs.image }}
+          tags: ${{ steps.build.outputs.tags }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Signatura opcional: només si has creat el secret SIGNING_SECRET (vegeu README)
+      - name: Instal·la cosign
+        if: github.event_name != 'pull_request' && env.TE_CLAU == 'true'
+        uses: sigstore/cosign-installer@v3
+
+      - name: Signa la imatge
+        if: github.event_name != 'pull_request' && env.TE_CLAU == 'true'
+        env:
+          COSIGN_EXPERIMENTAL: false
+          COSIGN_PRIVATE_KEY: ${{ secrets.SIGNING_SECRET }}
+        run: |
+          cosign sign -y --key env://COSIGN_PRIVATE_KEY \
+            "${{ steps.meta.outputs.registre }}/${{ env.IMAGE_NAME }}@${{ steps.push.outputs.digest }}"

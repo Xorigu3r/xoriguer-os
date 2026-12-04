@@ -1,0 +1,26 @@
+# Configuració de l'instal·lador (Anaconda) per a la ISO de Xoriguer OS.
+# IMATGE_XORIGUER el substitueix iso.yml per la variant triada.
+# Després d'instal·lar, el sistema queda apuntant a la imatge publicada,
+# de manera que les actualitzacions arriben soles des de ghcr.io.
+
+[customizations.installer.kickstart]
+contents = """
+%post
+bootc switch --mutate-in-place --transport registry IMATGE_XORIGUER
+%end
+"""
+
+[customizations.installer.modules]
+enable = [
+  "org.fedoraproject.Anaconda.Modules.Storage",
+  "org.fedoraproject.Anaconda.Modules.Runtime",
+  "org.fedoraproject.Anaconda.Modules.Users",
+  "org.fedoraproject.Anaconda.Modules.Localization",
+  "org.fedoraproject.Anaconda.Modules.Timezone"
+]
+disable = [
+  "org.fedoraproject.Anaconda.Modules.Network",
+  "org.fedoraproject.Anaconda.Modules.Security",
+  "org.fedoraproject.Anaconda.Modules.Services",
+  "org.fedoraproject.Anaconda.Modules.Subscription"
+]

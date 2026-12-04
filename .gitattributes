@@ -1,0 +1,4 @@
+# Tot el que va a Linux ha de tenir finals de línia LF (des de Windows, git hi posaria CRLF)
+* text=auto eol=lf
+*.png binary
+*.ico binary

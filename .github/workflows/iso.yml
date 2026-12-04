@@ -1,0 +1,58 @@
+# Fa la ISO instal·lable de Xoriguer OS a partir de la imatge ja publicada.
+# Es llança a mà (pestanya Actions → «Fes la ISO» → Run workflow).
+# La ISO surt com a «artifact» de l'execució (es pot descarregar durant 7 dies).
+name: Fes la ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: "Per a quina targeta gràfica"
+        type: choice
+        default: xoriguer-os-nvidia-antiga
+        options:
+          - xoriguer-os                 # AMD i Intel
+          - xoriguer-os-nvidia          # NVIDIA GTX 16xx, RTX i posteriors
+          - xoriguer-os-nvidia-antiga   # NVIDIA GTX 900 i GTX 10xx
+
+jobs:
+  iso:
+    name: ISO instal·lable
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Allibera espai al disc
+        uses: ublue-os/remove-unwanted-software@v9
+
+      - name: Descarrega el codi
+        uses: actions/checkout@v4
+
+      - name: Nom de la imatge
+        id: meta
+        shell: bash
+        run: |
+          OWNER="${{ github.repository_owner }}"
+          IMATGE="ghcr.io/${OWNER,,}/${{ inputs.variant }}:latest"
+          echo "imatge=$IMATGE" >> "$GITHUB_OUTPUT"
+          # L'instal·lador deixa l'ordinador apuntant a la variant triada
+          sed -i "s|IMATGE_XORIGUER|$IMATGE|" disk_config/iso.toml
+
+      - name: Construeix la ISO
+        id: iso
+        uses: osbuild/bootc-image-builder-action@main
+        with:
+          config-file: ./disk_config/iso.toml
+          image: ${{ steps.meta.outputs.imatge }}
+          types: anaconda-iso
+          use-librepo: true
+
+      - name: Puja la ISO
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.variant }}-iso
+          path: ${{ steps.iso.outputs.output-directory }}
+          retention-days: 7
+          compression-level: 0

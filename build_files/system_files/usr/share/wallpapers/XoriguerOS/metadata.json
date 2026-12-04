@@ -1,0 +1,12 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Xoriguer"
+            }
+        ],
+        "Id": "XoriguerOS",
+        "License": "CC-BY-SA-4.0",
+        "Name": "Xoriguer OS"
+    }
+}

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Xoriguer OS: first start
+Name[ca]=Xoriguer OS: primer inici
+Name[es]=Xoriguer OS: primer inicio
+Name[fr]=Xoriguer OS : premier démarrage
+Exec=/usr/libexec/xoriguer-primer-inici
+OnlyShowIn=KDE;
+NoDisplay=true
+X-KDE-autostart-phase=2

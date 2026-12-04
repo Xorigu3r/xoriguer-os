@@ -1,0 +1,15 @@
+[Desktop Entry]
+Type=Application
+Name=Xoriguer
+GenericName=Xoriguer apps
+GenericName[ca]=Apps Xoriguer
+GenericName[es]=Apps Xoriguer
+GenericName[fr]=Applis Xoriguer
+Comment=All the Xoriguer apps
+Comment[ca]=Totes les apps Xoriguer
+Comment[es]=Todas las apps Xoriguer
+Comment[fr]=Toutes les applis Xoriguer
+Exec=xdg-open https://xoriguer.dev
+Icon=xoriguer-os
+Terminal=false
+Categories=Network;Utility;

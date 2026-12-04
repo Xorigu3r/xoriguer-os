@@ -1,0 +1,21 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Xoriguer"
+            }
+        ],
+        "Description": "Barra a baix amb les icones al centre, colors Blau pissarra",
+        "Description[ca]": "Barra a baix amb les icones al centre, colors Blau pissarra",
+        "Description[es]": "Barra abajo con los iconos en el centro, colores Azul pizarra",
+        "Description[fr]": "Barre en bas avec les icônes au centre, couleurs Bleu ardoise",
+        "Description[en]": "Bottom bar with centred icons, Slate blue colours",
+        "Id": "dev.xoriguer.os.desktop",
+        "License": "GPL-2.0+",
+        "Name": "Xoriguer OS",
+        "Version": "1.0",
+        "Website": "https://xoriguer.dev"
+    },
+    "X-Plasma-APIVersion": "2"
+}

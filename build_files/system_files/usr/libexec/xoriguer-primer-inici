@@ -1,0 +1,26 @@
+#!/usr/bin/bash
+# S'executa en entrar a l'escriptori. La primera vegada de cada usuari aplica
+# l'aspecte de Xoriguer OS (barra tipus Windows, colors Blau pissarra i fons).
+# Per tornar-lo a aplicar més endavant:  ujust xoriguer-tema
+set -u
+
+MARCA="${XDG_CONFIG_HOME:-$HOME/.config}/xoriguer-os/tema-aplicat"
+FONS=/usr/share/wallpapers/XoriguerOS/contents/images/3840x2160.png
+
+if [ "${1:-}" != "--forca" ] && [ -f "$MARCA" ]; then
+    exit 0
+fi
+
+# Espera que la barra de Plasma estigui en marxa
+for _ in $(seq 1 30); do
+    pgrep -u "$USER" -x plasmashell >/dev/null && break
+    sleep 1
+done
+sleep 2
+
+plasma-apply-lookandfeel --apply dev.xoriguer.os.desktop --resetLayout || true
+plasma-apply-colorscheme XoriguerPissarra || true
+plasma-apply-wallpaperimage "$FONS" || true
+
+mkdir -p "$(dirname "$MARCA")"
+date -Iseconds > "$MARCA"
