@@ -68,6 +68,7 @@ INFO=/usr/share/ublue-os/image-info.json
 if [ -f "$INFO" ]; then
     jq --arg nom "$IMATGE" '."image-name" = $nom
         | ."image-vendor" = "xorigu3r"
+        | ."image-tag" = "latest"
         | ."image-ref" = ("ostree-unverified-registry:docker://ghcr.io/xorigu3r/" + $nom)' \
         "$INFO" > /tmp/image-info.json
     mv /tmp/image-info.json "$INFO"
